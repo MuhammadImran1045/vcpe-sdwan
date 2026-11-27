@@ -1,0 +1,323 @@
+{
+  "nodes": [
+    {
+      "name": "CPE-1",
+      "node_type": "qemu",
+      "properties": {
+        "hda_disk_image": "alpine-virt-3.18.4.qcow2",
+        "hda_disk_interface": "virtio",
+        "hdb_disk_image": "empty8G.qcow2",
+        "hdb_disk_interface": "virtio",
+        "ram": 2048,
+        "cpus": 2,
+        "adapters": 4,
+        "adapter_type": "virtio-net-pci",
+        "platform": "x86_64",
+        "qemu_path": "/usr/bin/qemu-system-x86_64",
+        "linked_clone": true
+      }
+    },
+    {
+      "name": "NAT2",
+      "node_type": "nat"
+    },
+    {
+      "name": "NAT3",
+      "node_type": "nat"
+    },
+    {
+      "name": "Switch1",
+      "node_type": "ethernet_switch",
+      "properties": {
+        "ports_mapping": [
+          {
+            "name": "Ethernet0",
+            "port_number": 0,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet1",
+            "port_number": 1,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet2",
+            "port_number": 2,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet3",
+            "port_number": 3,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet4",
+            "port_number": 4,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet5",
+            "port_number": 5,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet6",
+            "port_number": 6,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet7",
+            "port_number": 7,
+            "type": "access",
+            "vlan": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "PC1",
+      "node_type": "vpcs"
+    },
+    {
+      "name": "Switch2",
+      "node_type": "ethernet_switch",
+      "properties": {
+        "ports_mapping": [
+          {
+            "name": "Ethernet0",
+            "port_number": 0,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet1",
+            "port_number": 1,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet2",
+            "port_number": 2,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet3",
+            "port_number": 3,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet4",
+            "port_number": 4,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet5",
+            "port_number": 5,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet6",
+            "port_number": 6,
+            "type": "access",
+            "vlan": 1
+          },
+          {
+            "name": "Ethernet7",
+            "port_number": 7,
+            "type": "access",
+            "vlan": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "NAT5",
+      "node_type": "nat"
+    },
+    {
+      "name": "Controller",
+      "node_type": "qemu",
+      "properties": {
+        "hda_disk_image": "alpine-virt-3.18.4.qcow2",
+        "hda_disk_interface": "virtio",
+        "hdb_disk_image": "",
+        "hdb_disk_interface": "none",
+        "ram": 128,
+        "cpus": 1,
+        "adapters": 1,
+        "adapter_type": "virtio-net-pci",
+        "platform": "x86_64",
+        "qemu_path": "/usr/bin/qemu-system-x86_64",
+        "linked_clone": true
+      }
+    },
+    {
+      "name": "NAT6",
+      "node_type": "nat"
+    },
+    {
+      "name": "CPE-2",
+      "node_type": "qemu",
+      "properties": {
+        "hda_disk_image": "alpine-virt-3.18.4.qcow2",
+        "hda_disk_interface": "virtio",
+        "hdb_disk_image": "empty8G.qcow2",
+        "hdb_disk_interface": "virtio",
+        "ram": 2048,
+        "cpus": 2,
+        "adapters": 4,
+        "adapter_type": "virtio-net-pci",
+        "platform": "x86_64",
+        "qemu_path": "/usr/bin/qemu-system-x86_64",
+        "linked_clone": true
+      }
+    },
+    {
+      "name": "NAT1",
+      "node_type": "nat"
+    },
+    {
+      "name": "PC-1",
+      "node_type": "qemu",
+      "properties": {
+        "hda_disk_image": "alpine-virt-3.18.4.qcow2",
+        "hda_disk_interface": "virtio",
+        "hdb_disk_image": "",
+        "hdb_disk_interface": "none",
+        "ram": 128,
+        "cpus": 1,
+        "adapters": 1,
+        "adapter_type": "virtio-net-pci",
+        "platform": "x86_64",
+        "qemu_path": "/usr/bin/qemu-system-x86_64",
+        "linked_clone": true
+      }
+    },
+    {
+      "name": "AlpineLinuxVirt-1",
+      "node_type": "qemu",
+      "properties": {
+        "hda_disk_image": "alpine-virt-3.18.4.qcow2",
+        "hda_disk_interface": "virtio",
+        "hdb_disk_image": "",
+        "hdb_disk_interface": "none",
+        "ram": 128,
+        "cpus": 1,
+        "adapters": 1,
+        "adapter_type": "virtio-net-pci",
+        "platform": "x86_64",
+        "qemu_path": "/usr/bin/qemu-system-x86_64",
+        "linked_clone": true
+      }
+    }
+  ],
+  "links": [
+    [
+      {
+        "name": "Controller",
+        "adapter": 0,
+        "port": 0
+      },
+      {
+        "name": "NAT6",
+        "adapter": 0,
+        "port": 0
+      }
+    ],
+    [
+      {
+        "name": "CPE-1",
+        "adapter": 0,
+        "port": 0
+      },
+      {
+        "name": "NAT2",
+        "adapter": 0,
+        "port": 0
+      }
+    ],
+    [
+      {
+        "name": "CPE-1",
+        "adapter": 1,
+        "port": 0
+      },
+      {
+        "name": "NAT3",
+        "adapter": 0,
+        "port": 0
+      }
+    ],
+    [
+      {
+        "name": "CPE-1",
+        "adapter": 2,
+        "port": 0
+      },
+      {
+        "name": "Switch1",
+        "adapter": 0,
+        "port": 0
+      }
+    ],
+    [
+      {
+        "name": "CPE-2",
+        "adapter": 2,
+        "port": 0
+      },
+      {
+        "name": "Switch2",
+        "adapter": 0,
+        "port": 0
+      }
+    ],
+    [
+      {
+        "name": "NAT1",
+        "adapter": 0,
+        "port": 0
+      },
+      {
+        "name": "CPE-2",
+        "adapter": 0,
+        "port": 0
+      }
+    ],
+    [
+      {
+        "name": "NAT5",
+        "adapter": 0,
+        "port": 0
+      },
+      {
+        "name": "CPE-2",
+        "adapter": 1,
+        "port": 0
+      }
+    ],
+    [
+      {
+        "name": "Switch1",
+        "adapter": 0,
+        "port": 1
+      },
+      {
+        "name": "PC-1",
+        "adapter": 0,
+        "port": 0
+      }
+    ]
+  ]
+}

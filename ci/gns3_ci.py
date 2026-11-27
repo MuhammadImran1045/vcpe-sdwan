@@ -704,36 +704,40 @@ class SdwanTest:
         pid = self.project["project_id"]
         log(f"created project {args.project_name} ({pid})")
 
-        for site in self.sites:
-            y = -150 if site.index == 1 else 150
-            cpe = self.gns3.create_node(
-                pid, site.name, "qemu", -50, y,
-                properties={
-                    "hda_disk_image": args.cpe_image,
-                    "hda_disk_interface": "virtio",
-                    "hdb_disk_image": args.data_disk_image,
-                    "hdb_disk_interface": "virtio",
-                    "ram": args.cpe_ram,
-                    "cpus": args.cpe_cpus,
-                    "adapters": 3,
-                    "adapter_type": "virtio-net-pci",
-                    "platform": "x86_64",
-                    "qemu_path": args.qemu_path,
-                    "linked_clone": True,
-                },
-                console_type="telnet",
-                port_name_format="eth{0}",
-            )
-            nat = self.gns3.create_node(pid, f"NAT{site.index}", "nat", -300, y)
-            switch = self.gns3.create_node(pid, f"Switch{site.index}", "ethernet_switch", 150, y + 10)
-            pc = self.gns3.create_node(pid, f"PC{site.index}", "vpcs", 350, y)
+        if args.topology == "reference-ci":
+            from alpine_reference_topology import build_reference_ci
+            build_reference_ci(self, pid)
+        else:
+            for site in self.sites:
+                y = -150 if site.index == 1 else 150
+                cpe = self.gns3.create_node(
+                    pid, site.name, "qemu", -50, y,
+                    properties={
+                        "hda_disk_image": args.cpe_image,
+                        "hda_disk_interface": "virtio",
+                        "hdb_disk_image": args.data_disk_image,
+                        "hdb_disk_interface": "virtio",
+                        "ram": args.cpe_ram,
+                        "cpus": args.cpe_cpus,
+                        "adapters": 3,
+                        "adapter_type": "virtio-net-pci",
+                        "platform": "x86_64",
+                        "qemu_path": args.qemu_path,
+                        "linked_clone": True,
+                    },
+                    console_type="telnet",
+                    port_name_format="eth{0}",
+                )
+                nat = self.gns3.create_node(pid, f"NAT{site.index}", "nat", -300, y)
+                switch = self.gns3.create_node(pid, f"Switch{site.index}", "ethernet_switch", 150, y + 10)
+                pc = self.gns3.create_node(pid, f"PC{site.index}", "vpcs", 350, y)
 
-            # eth0 = WAN (NAT), eth1 = spare second WAN, eth2 = LAN
-            self.gns3.link(pid, cpe, 0, 0, nat, 0, 0)
-            self.gns3.link(pid, cpe, 2, 0, switch, 0, 0)
-            self.gns3.link(pid, pc, 0, 0, switch, 0, 1)
-            site.nodes = {"cpe": cpe, "pc": pc}
-            log(f"topology: NAT{site.index} -- eth0 [{site.name}] eth2 -- Switch{site.index} -- PC{site.index}   LAN {site.lan_cidr}")
+                # eth0 = WAN (NAT), eth1 = spare second WAN, eth2 = LAN
+                self.gns3.link(pid, cpe, 0, 0, nat, 0, 0)
+                self.gns3.link(pid, cpe, 2, 0, switch, 0, 0)
+                self.gns3.link(pid, pc, 0, 0, switch, 0, 1)
+                site.nodes = {"cpe": cpe, "pc": pc}
+                log(f"topology: NAT{site.index} -- eth0 [{site.name}] eth2 -- Switch{site.index} -- PC{site.index}   LAN {site.lan_cidr}")
 
         self.gns3.start_all(pid)
         states = []
@@ -1075,6 +1079,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--gns3-user", default=env("GNS3_USER"))
     parser.add_argument("--gns3-password", default=env("GNS3_PASSWORD"))
     parser.add_argument("--console-host", default=env("GNS3_CONSOLE_HOST"), help="defaults to the GNS3 URL host")
+    parser.add_argument(
+        "--topology", choices=["standard", "reference-ci"],
+        default="standard",
+    )
     parser.add_argument("--project-name", default=env("GNS3_PROJECT_NAME"),
                         help="dedicated disposable test project; it is DELETED and rebuilt on every run "
                              "(required; protected lab projects are refused)")
