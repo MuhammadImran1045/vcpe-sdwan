@@ -480,7 +480,58 @@ DISK=/dev/vdb
 sed -i 's|^#\(.*/community\)$|\1|' /etc/apk/repositories
 apk update >/tmp/apk.log 2>&1 || { tail -20 /tmp/apk.log; exit 1; }
 apk add e2fsprogs >>/tmp/apk.log 2>&1 || { tail -20 /tmp/apk.log; exit 1; }
-mkfs.ext4 -q -F "$DISK"
+# Validate the secondary data disk before permitting formatting.
+DISK_NAME="${DISK##*/}"
+
+case "$DISK" in
+    /dev/vdb|/dev/sdb) ;;
+    *) echo "REFUSED: unexpected disk device"; exit 1 ;;
+esac
+
+SYS_DISK="/sys/class/block/$DISK_NAME"
+[ -b "$DISK" ] && [ -r "$SYS_DISK/size" ] || {
+    echo "REFUSED: invalid block device"; exit 1
+}
+
+EXPECTED_SIZE=8589934592
+SECTORS=$(cat "$SYS_DISK/size") || exit 1
+
+[ "$((SECTORS * 512))" -eq "$EXPECTED_SIZE" ] || {
+    echo "REFUSED: unexpected data disk size"; exit 1
+}
+
+if awk -v d="$DISK" '$1 == d {found=1} END {exit !found}' /proc/mounts; then
+    echo "REFUSED: disk mounted"; exit 1
+fi
+
+for PART in "$SYS_DISK"/"$DISK_NAME"*; do
+    if [ -e "$PART/partition" ]; then
+        echo "REFUSED: disk contains partitions"; exit 1
+    fi
+done
+
+command -v blkid >/dev/null 2>&1 || {
+    echo "REFUSED: blkid unavailable"; exit 1
+}
+
+# Only the verified secondary virtio disk may be initialized.
+[ "$DISK" = /dev/vdb ] || {
+    echo "REFUSED: expected secondary disk /dev/vdb"; exit 1
+}
+
+if blkid "$DISK" >/dev/null 2>&1; then
+    echo "REFUSED: existing filesystem signature"; exit 1
+else
+    RESULT=$?
+    [ "$RESULT" -eq 2 ] || {
+        echo "REFUSED: unexpected blkid status $RESULT"; exit 1
+    }
+fi
+
+# All preceding identity, capacity, mount and partition guards passed.
+echo "INITIALIZING VERIFIED 8 GiB SECONDARY DISK"
+mkfs.ext4 -q "$DISK"
+
 mkdir -p /data
 grep -q " /data " /etc/fstab || echo "$DISK /data ext4 defaults 0 2" >> /etc/fstab
 mount /data
@@ -645,9 +696,9 @@ class SdwanTest:
         if len(matches) > 1:
             raise InfraError(f"Multiple projects named {args.project_name!r}; resolve the ambiguous test project")
         if matches:
-            existing = matches[0]
-            log(f"replacing dedicated test project {existing['name']} ({existing['project_id']})")
-            self.gns3.delete_project(existing["project_id"])
+            raise InfraError(
+                f"Refusing to replace existing GNS3 project {args.project_name!r}"
+            )
 
         self.project = self.gns3.create_project(args.project_name)
         pid = self.project["project_id"]
