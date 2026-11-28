@@ -529,6 +529,33 @@ else
 fi
 
 # All preceding identity, capacity, mount and partition guards passed.
+# Refuse to format the disk backing the root filesystem.
+ROOT_SOURCE=$(awk '$2 == "/" {print $1; exit}' /proc/mounts)
+
+case "$ROOT_SOURCE" in
+    /dev/*) ROOT_NAME="${ROOT_SOURCE##*/}" ;;
+    *) echo "REFUSED: root device cannot be identified"; exit 1 ;;
+esac
+
+ROOT_SYS=$(readlink -f "/sys/class/block/$ROOT_NAME") || {
+    echo "REFUSED: root block device unavailable"; exit 1
+}
+
+[ -f "/sys/class/block/$ROOT_NAME/partition" ] || {
+    echo "REFUSED: root device layout is unexpected"; exit 1
+}
+
+ROOT_DISK=$(basename "$(dirname "$ROOT_SYS")")
+
+[ -b "/dev/$ROOT_DISK" ] || {
+    echo "REFUSED: root parent disk unavailable"; exit 1
+}
+
+[ "/dev/$ROOT_DISK" != "$DISK" ] || {
+    echo "REFUSED: candidate data disk is the system root disk"
+    exit 1
+}
+
 echo "INITIALIZING VERIFIED 8 GiB SECONDARY DISK"
 mkfs.ext4 -q "$DISK"
 
